@@ -7,16 +7,26 @@ app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", os.urandom(24))
 
 
+def _get_default_portfolio():
+    portfolios = db.list_portfolios()
+    return portfolios[0] if portfolios else None
+
+
 @app.route("/")
+def landing():
+    return render_template("landing.html")
+
+
+@app.route("/portfolio")
 def index():
-    portfolio = db.get_first_portfolio()
+    portfolio = _get_default_portfolio()
     projects = db.list_projects()
     featured_work = db.list_media()[:6]
     return render_template(
         "index.html",
         portfolio=portfolio,
-        featured_work=featured_work,
         projects=projects,
+        featured_work=featured_work,
     )
 
 
@@ -38,26 +48,14 @@ def create_project():
     category_medium = request.form.get("category_medium", "").strip() or "General"
     release_date = request.form.get("release_date", "").strip() or None
 
-    if not title:
-        flash("Project title is required.")
-        return render_template("project_form.html", title=title, description=description), 400
+    if not title or not description:
+        flash("Title and description are required.", "error")
+        return redirect(url_for("new_project_form"))
 
-    if len(title) > 200:
-        flash("Project title must be 200 characters or fewer.")
-        return render_template("project_form.html", title=title, description=description), 400
-
-    if not description:
-        flash("Project description is required.")
-        return render_template("project_form.html", title=title, description=description), 400
-
-    if len(description) > 500:
-        flash("Description must be 500 characters or fewer.")
-        return render_template("project_form.html", title=title, description=description), 400
-
-    portfolio = db.get_first_portfolio()
+    portfolio = _get_default_portfolio()
     if portfolio is None:
-        flash("No portfolio exists yet. Please create a user and portfolio first.")
-        return render_template("project_form.html", title=title, description=description), 400
+        flash("No portfolio exists in the database yet. Create a user and portfolio first.", "error")
+        return redirect(url_for("new_project_form"))
 
     try:
         db.create_project(
@@ -67,10 +65,11 @@ def create_project():
             category_medium=category_medium,
             release_date=release_date,
         )
-    except sqlite3.IntegrityError as err:
-        flash(f"Could not save project: {err}")
-        return render_template("project_form.html", title=title, description=description), 400
+    except sqlite3.IntegrityError as exc:
+        flash(f"Could not save project because a database rule was violated ({exc}).", "error")
+        return redirect(url_for("new_project_form"))
 
+    flash(f"'{title}' has been created.", "success")
     return redirect(url_for("list_projects"))
 
 
@@ -79,8 +78,7 @@ def project_detail(project_id):
     project = db.get_project(project_id)
     if project is None:
         abort(404)
-
-    work_items = db.list_media(project_id=project_id)
+    work_items = db.list_media_for_project(project_id)
     return render_template("project_detail.html", project=project, work_items=work_items)
 
 
@@ -98,34 +96,20 @@ def new_work_form():
 
 @app.route("/work", methods=["POST"])
 def create_work():
-    file_name = (
-        request.form.get("file_name", "").strip()
-        or request.form.get("title", "").strip()
-    )
-    file_type = (
-        request.form.get("file_type", "").strip()
-        or request.form.get("media_type", "").strip()
-    )
-    file_url = (
-        request.form.get("file_url", "").strip()
-        or request.form.get("media_url", "").strip()
-    )
+    file_name = (request.form.get("file_name") or request.form.get("title") or "").strip()
+    file_type = (request.form.get("file_type") or request.form.get("media_type") or "").strip()
+    file_url = (request.form.get("file_url") or request.form.get("media_url") or "").strip()
     project_id_raw = request.form.get("project_id", "").strip()
-    project_id = int(project_id_raw) if project_id_raw.isdigit() else None
 
-    projects = db.list_projects()
+    if not file_name or not file_type or not file_url or not project_id_raw:
+        flash("All fields are required to create a work item.", "error")
+        return redirect(url_for("new_work_form"))
 
-    if not file_name:
-        flash("Media file name / title is required.")
-        return render_template("work_form.html", projects=projects), 400
-
-    if not file_url:
-        flash("Media URL is required.")
-        return render_template("work_form.html", projects=projects), 400
-
-    if project_id is None:
-        flash("Please select a valid project.")
-        return render_template("work_form.html", projects=projects), 400
+    try:
+        project_id = int(project_id_raw)
+    except ValueError:
+        flash("Selected project ID must be a valid integer.", "error")
+        return redirect(url_for("new_work_form"))
 
     try:
         db.create_media(
@@ -134,10 +118,11 @@ def create_work():
             file_type=file_type,
             file_url=file_url,
         )
-    except sqlite3.IntegrityError as err:
-        flash(f"Database rejected the media item: {err}")
-        return render_template("work_form.html", projects=projects), 400
+    except sqlite3.IntegrityError as exc:
+        flash(f"Could not save work item because a database rule was violated ({exc}).", "error")
+        return redirect(url_for("new_work_form"))
 
+    flash(f"'{file_name}' has been created.", "success")
     return redirect(url_for("list_work"))
 
 
@@ -146,19 +131,7 @@ def work_detail(work_id):
     work_item = db.get_media(work_id)
     if work_item is None:
         abort(404)
-
     return render_template("work_detail.html", work_item=work_item)
-
-
-@app.errorhandler(404)
-def page_not_found(e):
-    return (
-        render_template(
-            "base.html",
-            content="<h2>404 — Page Not Found</h2><p>The requested resource does not exist.</p>",
-        ),
-        404,
-    )
 
 
 if __name__ == "__main__":

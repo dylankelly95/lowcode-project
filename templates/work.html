@@ -1,24 +1,56 @@
 {% extends 'base.html' %}
-{% block title %}Work Items{% endblock %}
+{% block title %}Work Items — Artfolio{% endblock %}
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center;">
-    <h2>Work Items</h2>
-    <a href="{{ url_for('new_work_form') }}" class="btn">+ New Work Item</a>
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-neutral-950 dark:text-white">Work Items</h1>
+        <p class="mt-1 text-sm text-neutral-700 dark:text-neutral-300">Audio stems, tracks, videos, and visual assets linked to your projects.</p>
+    </div>
+    <a href="{{ url_for('new_work_form') }}"
+       class="inline-flex items-center justify-center rounded-xl bg-arbutus hover:bg-arbutus-hover px-4 py-2.5 text-sm font-bold text-neutral-950 shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950">
+        + New Work Item
+    </a>
 </div>
+
 {% if work_items %}
-    <div class="grid">
+    <div class="grid grid-cols-1 sm:grid-cols-2 items-start gap-5">
         {% for work in work_items %}
-            <div class="card">
-                <h3><a href="{{ url_for('work_detail', work_id=work.id) }}">{{ work.title }}</a></h3>
-                <p>{{ work.description }}</p>
-                <p><span class="badge">{{ work.media_type }}</span> {% if work.is_featured %}<span class="badge" style="background:#fff8c5; color:#9a6700;">Featured</span>{% endif %}</p>
-                {% if work.project_title %}
-                    <small>Project: {{ work.project_title }}</small>
-                {% endif %}
-            </div>
+            <article class="flex flex-col justify-between rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-xs hover:border-amber-500 dark:hover:border-arbutus transition">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <span class="inline-flex items-center rounded-full border border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 px-2.5 py-0.5 text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                            Format: {{ work.file_type or 'Media' }}
+                        </span>
+                        {% if work.project_title %}
+                            <span class="inline-flex items-center rounded-full border border-amber-400/70 bg-amber-100/80 dark:bg-amber-950/70 px-2.5 py-0.5 text-xs font-semibold text-amber-950 dark:text-arbutus">
+                                Project: {{ work.project_title }}
+                            </span>
+                        {% endif %}
+                    </div>
+                    <h2 class="text-lg font-bold text-neutral-950 dark:text-white">
+                        <a href="{{ url_for('work_detail', work_id=work.id) }}"
+                           class="hover:text-amber-800 dark:hover:text-arbutus underline-offset-4 hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus">
+                            {{ work.file_name }}
+                        </a>
+                    </h2>
+                    {% include '_media_embed.html' %}
+                    <p class="mt-2 text-xs text-neutral-600 dark:text-neutral-400 break-all">{{ work.file_url }}</p>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between">
+                    <span class="text-xs text-neutral-600 dark:text-neutral-400">Asset #{{ work.id }}</span>
+                    <a href="{{ url_for('work_detail', work_id=work.id) }}"
+                       class="text-xs font-semibold text-amber-800 dark:text-arbutus hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus">
+                        Inspect asset &rarr;
+                    </a>
+                </div>
+            </article>
         {% endfor %}
     </div>
 {% else %}
-    <p>No work items found. Add your first work item above.</p>
+    <div class="rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 p-8 text-center">
+        <p class="text-base font-medium text-neutral-800 dark:text-neutral-200">No work items found yet.</p>
+        <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Add your first media asset using the button above.</p>
+    </div>
 {% endif %}
 {% endblock %}

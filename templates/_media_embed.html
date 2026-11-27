@@ -1,0 +1,135 @@
+{% set raw_url = (work.file_url or '') | trim %}
+{% set lower_url = raw_url | lower %}
+
+{% if 'open.spotify.com/' in lower_url %}
+    {% set clean_url = raw_url.split('?')[0] %}
+    {% set embed_url = clean_url.replace('open.spotify.com/', 'open.spotify.com/embed/') if '/embed/' not in lower_url else clean_url %}
+    {% set sp_height = '152' if ('/album/' in lower_url or '/playlist/' in lower_url) else '80' %}
+    <div class="mt-3">
+        <iframe
+            data-media-player="true"
+            title="Spotify player for {{ work.file_name }}"
+            src="{{ embed_url }}?utm_source=generator"
+            width="100%"
+            height="{{ sp_height }}"
+            frameborder="0"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+            class="block w-full rounded-xl">
+        </iframe>
+    </div>
+
+{% elif 'music.apple.com/' in lower_url %}
+    {% set embed_url = raw_url.replace('music.apple.com/', 'embed.music.apple.com/') if 'embed.music.apple.com/' not in lower_url else raw_url %}
+    {% set am_height = '150' if ('/song/' in lower_url or '?i=' in lower_url) else '450' %}
+    <div class="mt-3">
+        <iframe
+            data-media-player="true"
+            title="Apple Music player for {{ work.file_name }}"
+            src="{{ embed_url }}"
+            width="100%"
+            height="{{ am_height }}"
+            frameborder="0"
+            allow="autoplay *; encrypted-media *; fullscreen *; clipboard-write"
+            sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
+            loading="lazy"
+            class="block w-full rounded-xl">
+        </iframe>
+    </div>
+
+{% elif 'youtube.com/watch' in lower_url or 'youtu.be/' in lower_url or 'youtube.com/shorts/' in lower_url or 'youtube.com/embed/' in lower_url %}
+    {% set yt_id = '' %}
+    {% if 'youtube.com/embed/' in lower_url %}
+        {% set yt_id = raw_url.split('youtube.com/embed/')[1].split('?')[0].split('&')[0] %}
+    {% elif 'youtu.be/' in lower_url %}
+        {% set yt_id = raw_url.split('youtu.be/')[1].split('?')[0].split('&')[0] %}
+    {% elif 'youtube.com/shorts/' in lower_url %}
+        {% set yt_id = raw_url.split('youtube.com/shorts/')[1].split('?')[0].split('&')[0] %}
+    {% elif 'v=' in raw_url %}
+        {% set yt_id = raw_url.split('v=')[1].split('&')[0].split('?')[0] %}
+    {% endif %}
+    {% if yt_id %}
+        <div class="mt-3 overflow-hidden rounded-xl aspect-video">
+            <iframe
+                data-media-player="true"
+                title="YouTube video player for {{ work.file_name }}"
+               src="https://www.youtube-nocookie.com/embed/{{ yt_id }}?enablejsapi=1"
+                width="100%"
+                height="100%"
+                frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen
+                loading="lazy"
+                class="block w-full h-full">
+            </iframe>
+        </div>
+    {% endif %}
+
+{% elif 'soundcloud.com/' in lower_url %}
+    {% set clean_sc = raw_url.split('?')[0] %}
+    {% set sc_height = '300' if '/sets/' in lower_url else '166' %}
+    <div class="mt-3">
+        <iframe
+            data-media-player="true"
+            title="SoundCloud player for {{ work.file_name }}"
+            width="100%"
+            height="{{ sc_height }}"
+            scrolling="no"
+            frameborder="no"
+            allow="autoplay"
+            loading="lazy"
+            src="https://w.soundcloud.com/player/?url={{ clean_sc | urlencode }}&color=%23FBBF00&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
+            class="block w-full rounded-xl">
+        </iframe>
+    </div>
+
+{% elif 'tidal.com/' in lower_url %}
+    {% set tidal_path = raw_url.split('tidal.com/')[1].split('?')[0].replace('browse/', '') %}
+    {% set parts = tidal_path.split('/') %}
+    {% if parts | length >= 2 %}
+        {% set tidal_type = parts[0] ~ 's' if not parts[0].endswith('s') else parts[0] %}
+        {% set tidal_id = parts[1] %}
+        {% set td_height = '150' if tidal_type == 'tracks' else '350' %}
+        <div class="mt-3">
+            <iframe
+                data-media-player="true"
+                title="Tidal player for {{ work.file_name }}"
+                src="https://embed.tidal.com/{{ tidal_type }}/{{ tidal_id }}"
+                width="100%"
+                height="{{ td_height }}"
+                frameborder="0"
+                allow="encrypted-media; fullscreen"
+                loading="lazy"
+                class="block w-full rounded-xl">
+            </iframe>
+        </div>
+    {% endif %}
+
+{% elif 'deezer.com/' in lower_url %}
+    {% set dz_clean = raw_url.split('?')[0] %}
+    {% set dz_parts = dz_clean.split('/') %}
+    {% if dz_parts | length >= 2 %}
+        {% set dz_type = dz_parts[-2] %}
+        {% set dz_id = dz_parts[-1] %}
+        {% set dz_height = '90' if dz_type == 'track' else '300' %}
+        <div class="mt-3">
+            <iframe
+                data-media-player="true"
+                title="Deezer player for {{ work.file_name }}"
+                src="https://widget.deezer.com/widget/dark/{{ dz_type }}/{{ dz_id }}"
+                width="100%"
+                height="{{ dz_height }}"
+                frameborder="0"
+                allowtransparency="true"
+                allow="encrypted-media; clipboard-write"
+                loading="lazy"
+                class="block w-full rounded-xl">
+            </iframe>
+        </div>
+    {% endif %}
+
+{% elif (work.file_type | lower) == 'image' and (lower_url.endswith('.jpg') or lower_url.endswith('.jpeg') or lower_url.endswith('.png') or lower_url.endswith('.webp') or lower_url.endswith('.gif')) %}
+    <div class="mt-3 overflow-hidden rounded-xl">
+        <img src="{{ raw_url }}" alt="{{ work.file_name }}" loading="lazy" class="block w-full max-h-56 object-cover">
+    </div>
+{% endif %}

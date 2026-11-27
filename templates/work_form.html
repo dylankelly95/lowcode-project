@@ -1,45 +1,124 @@
 {% extends 'base.html' %}
-{% block title %}New Work Item{% endblock %}
+{% block title %}New Work Item — Artfolio{% endblock %}
 {% block content %}
-<h2>Create New Work Item</h2>
-<form action="{{ url_for('create_work') }}" method="POST">
-    <div>
-        <label for="title">Title *</label>
-        <input type="text" id="title" name="title" maxlength="200" required>
-    </div>
-    <div>
-        <label for="project_id">Project (Optional)</label>
-        <select id="project_id" name="project_id">
-            <option value="">-- None (Standalone Work Item) --</option>
-            {% for project in projects %}
-                <option value="{{ project.id }}">{{ project.title }}</option>
-            {% endfor %}
-        </select>
-    </div>
-    <div>
-        <label for="media_type">Media Type</label>
-        <select id="media_type" name="media_type">
-            <option value="image">Image</option>
-            <option value="video">Video</option>
-            <option value="audio">Audio</option>
-            <option value="link">Link</option>
-        </select>
-    </div>
-    <div>
-        <label for="media_url">Media URL</label>
-        <input type="text" id="media_url" name="media_url" placeholder="https://example.com/image.jpg">
-    </div>
-    <div>
-        <label for="description">Description</label>
-        <textarea id="description" name="description" rows="4"></textarea>
-    </div>
-    <div>
-        <label>
-            <input type="checkbox" name="is_featured" value="1">
-            Feature on homepage
-        </label>
-    </div>
-    <button type="submit" class="btn">Create Work Item</button>
-    <a href="{{ url_for('list_work') }}" class="btn btn-secondary">Cancel</a>
-</form>
+<div class="mb-6">
+    <a href="{{ url_for('list_work') }}"
+       class="inline-flex items-center text-sm font-semibold text-amber-800 dark:text-arbutus hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus">
+        &larr; Back to Work Items
+    </a>
+</div>
+
+<section aria-labelledby="new-work-heading"
+         class="max-w-2xl rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 sm:p-8 shadow-sm">
+    <h1 id="new-work-heading" class="text-2xl font-extrabold tracking-tight text-neutral-950 dark:text-white">
+        Add Work Item
+    </h1>
+    <p class="mt-1.5 text-sm text-neutral-700 dark:text-neutral-300">
+        Attach an audio track, video, or visual asset to an existing project. Fields marked <span class="font-bold text-amber-800 dark:text-arbutus">*</span> are required.
+    </p>
+
+    {% if projects %}
+        <form action="{{ url_for('create_work') }}" method="POST" class="mt-6 space-y-5">
+            <div>
+                <label id="work-project-label" for="work-project-id" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                    Parent Project <span class="text-amber-800 dark:text-arbutus" aria-hidden="true">*</span>
+                </label>
+                <select id="work-project-id"
+                        name="project_id"
+                        required
+                        aria-required="true"
+                        aria-labelledby="work-project-label"
+                        aria-describedby="work-project-id-hint"
+                        class="mt-1.5 block w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white focus:border-arbutus focus:outline-none focus:ring-2 focus:ring-arbutus">
+                    <option value="" disabled selected>Select a project...</option>
+                    {% for project in projects %}
+                        <option value="{{ project.id }}">{{ project.title }}</option>
+                    {% endfor %}
+                </select>
+                <p id="work-project-id-hint" class="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400">
+                    Choose which project this track, video, or image belongs to.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="work-file-name" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                        Work Item Title <span class="text-amber-800 dark:text-arbutus" aria-hidden="true">*</span>
+                    </label>
+                    <input type="text"
+                           id="work-file-name"
+                           name="file_name"
+                           required
+                           aria-required="true"
+                           aria-describedby="work-file-name-hint"
+                           placeholder="e.g., Back To Life (Master)"
+                           class="mt-1.5 block w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:border-arbutus focus:outline-none focus:ring-2 focus:ring-arbutus">
+                    <p id="work-file-name-hint" class="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400">
+                        Enter the track title, stem name, or asset label shown on its card.
+                    </p>
+                </div>
+
+                <div>
+                    <label id="work-format-label" for="work-file-type" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                        Media Format <span class="text-amber-800 dark:text-arbutus" aria-hidden="true">*</span>
+                    </label>
+                    <select id="work-file-type"
+                            name="file_type"
+                            required
+                            aria-required="true"
+                            aria-labelledby="work-format-label"
+                            aria-describedby="work-file-type-hint"
+                            class="mt-1.5 block w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white focus:border-arbutus focus:outline-none focus:ring-2 focus:ring-arbutus">
+                        <option value="" disabled selected>Select a media format...</option>
+                        <option value="audio">Audio (Track / Stem / Mix)</option>
+                        <option value="video">Video (Music Video / Visualizer)</option>
+                        <option value="image">Image (Cover Art / Press Photo)</option>
+                        <option value="document">Document (Liner Notes / Score)</option>
+                    </select>
+                    <p id="work-file-type-hint" class="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400">
+                        Select the media category that best describes this asset.
+                    </p>
+                </div>
+            </div>
+
+            <div>
+                <label for="work-file-url" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                    Media URL <span class="text-amber-800 dark:text-arbutus" aria-hidden="true">*</span>
+                </label>
+                <input type="url"
+                       id="work-file-url"
+                       name="file_url"
+                       required
+                       aria-required="true"
+                       aria-describedby="work-file-url-hint"
+                       placeholder="https://open.spotify.com/track/..."
+                       class="mt-1.5 block w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:border-arbutus focus:outline-none focus:ring-2 focus:ring-arbutus">
+                <p id="work-file-url-hint" class="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400">
+                    Paste a full HTTPS link from Spotify, Apple Music, YouTube, SoundCloud, Tidal, Deezer, or a direct image URL.
+                </p>
+            </div>
+
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+                <button type="submit"
+                        class="inline-flex items-center justify-center rounded-xl bg-arbutus hover:bg-arbutus-hover px-5 py-2.5 text-sm font-bold text-neutral-950 shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900">
+                    Save Work Item
+                </button>
+                <a href="{{ url_for('list_work') }}"
+                   class="inline-flex items-center justify-center rounded-xl border border-neutral-300 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    {% else %}
+        <div class="mt-6 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 p-6 text-center">
+            <p class="text-sm text-neutral-700 dark:text-neutral-300">
+                You need at least one project before adding a work item.
+            </p>
+            <a href="{{ url_for('new_project_form') }}"
+               class="mt-3 inline-block text-sm font-semibold text-amber-800 dark:text-arbutus underline underline-offset-4 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus">
+                Create a project first &rarr;
+            </a>
+        </div>
+    {% endif %}
+</section>
 {% endblock %}

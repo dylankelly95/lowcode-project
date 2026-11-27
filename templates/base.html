@@ -1,30 +1,201 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Artist Portfolio{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>{% block title %}Artfolio — Creative & Audio Portfolio{% endblock %}</title>
+    <script>
+        (function () {
+            const saved = localStorage.getItem('artfolio-theme') || 'auto';
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const useDark = saved === 'dark' || (saved === 'auto' && prefersDark);
+            document.documentElement.classList.toggle('dark', useDark);
+        })();
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        arbutus: {
+                            DEFAULT: '#FBBF00',
+                            hover: '#E0AA00',
+                            ink: '#171717'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
 </head>
-<body>
-    <header>
-        <h1><a href="{{ url_for('index') }}">Artist Portfolio</a></h1>
-        <nav>
-            <a href="{{ url_for('index') }}">Home</a>
-            <a href="{{ url_for('list_projects') }}">Projects</a>
-            <a href="{{ url_for('list_work') }}">Work Items</a>
-        </nav>
+<body class="min-h-screen flex flex-col bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 antialiased selection:bg-arbutus selection:text-neutral-950">
+    <!-- Keyboard skip link (visible on Tab focus) -->
+    <a href="#main-content"
+       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-arbutus focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-neutral-950 focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-neutral-950">
+        Skip to main content
+    </a>
+
+    {% set ep = request.endpoint or '' %}
+    <header class="sticky top-0 z-40 border-b border-neutral-200 dark:border-neutral-800 bg-white/95 dark:bg-neutral-900/95 backdrop-blur">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+            <!-- Brand & Logo -->
+            <a href="{{ url_for('landing') }}"
+               class="inline-flex items-center gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus">
+                <img src="{{ url_for('static', filename='arbutus-logo.png') }}"
+                     alt="Arbutus logo"
+                     class="w-9 h-9 rounded-full border border-arbutus object-cover bg-neutral-950">
+                <span class="text-lg font-extrabold tracking-tight text-neutral-950 dark:text-white">
+                    Art<span class="text-amber-700 dark:text-arbutus">folio</span>
+                </span>
+            </a>
+
+            <!-- Navigation + Light/Dark/Auto Switcher -->
+            <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+                <nav aria-label="Primary navigation" class="flex items-center gap-1 sm:gap-2">
+                    <a href="{{ url_for('index') }}"
+                       {% if ep == 'index' %}aria-current="page"{% endif %}
+                       class="px-3 py-1.5 rounded-lg text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus {{ 'bg-neutral-900 text-arbutus dark:bg-arbutus dark:text-neutral-950' if ep == 'index' else 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800' }}">
+                        My Portfolio
+                    </a>
+                    <a href="{{ url_for('list_projects') }}"
+                       {% if 'project' in ep %}aria-current="page"{% endif %}
+                       class="px-3 py-1.5 rounded-lg text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus {{ 'bg-neutral-900 text-arbutus dark:bg-arbutus dark:text-neutral-950' if 'project' in ep else 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800' }}">
+                        Projects
+                    </a>
+                    <a href="{{ url_for('list_work') }}"
+                       {% if 'work' in ep %}aria-current="page"{% endif %}
+                       class="px-3 py-1.5 rounded-lg text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus {{ 'bg-neutral-900 text-arbutus dark:bg-arbutus dark:text-neutral-950' if 'work' in ep else 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800' }}">
+                        Work Items
+                    </a>
+                </nav>
+
+                <!-- Theme Toggle -->
+                <div role="group" aria-label="Color theme"
+                     class="inline-flex items-center rounded-lg border border-neutral-300 dark:border-neutral-700 bg-neutral-100 dark:bg-neutral-800 p-0.5 text-xs font-semibold">
+                    <button type="button" data-theme-option="light" aria-pressed="false"
+                            class="theme-btn px-2.5 py-1 rounded-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus">
+                        Light
+                    </button>
+                    <button type="button" data-theme-option="dark" aria-pressed="false"
+                            class="theme-btn px-2.5 py-1 rounded-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus">
+                        Dark
+                    </button>
+                    <button type="button" data-theme-option="auto" aria-pressed="false"
+                            class="theme-btn px-2.5 py-1 rounded-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus">
+                        Auto
+                    </button>
+                </div>
+            </div>
+        </div>
     </header>
-    <main>
-        {% with messages = get_flashed_messages() %}
-          {% if messages %}
-            {% for message in messages %}
-              <div class="flash">{{ message }}</div>
-            {% endfor %}
-          {% endif %}
+
+    <main id="main-content" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div role="status" aria-live="polite" class="mb-6 flex flex-col items-start gap-2.5">
+                    {% for category, message in messages %}
+                        {% if category == 'success' %}
+                            <div class="flash-toast inline-flex items-center gap-2.5 rounded-full border border-emerald-400/80 bg-emerald-100 dark:border-emerald-500/60 dark:bg-emerald-950/90 px-4 py-2 text-sm font-semibold text-emerald-950 dark:text-emerald-200 shadow-sm">
+                                <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white" aria-hidden="true">&#10003;</span>
+                                <span>{{ message }}</span>
+                                <button type="button"
+                                        onclick="this.closest('.flash-toast').remove()"
+                                        aria-label="Dismiss notification"
+                                        class="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full text-emerald-800 hover:bg-emerald-200 dark:text-emerald-300 dark:hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+                                    &times;
+                                </button>
+                            </div>
+                        {% else %}
+                            <div class="flash-toast inline-flex items-center gap-2.5 rounded-full border border-amber-400 bg-amber-50 dark:border-arbutus/60 dark:bg-amber-950/80 px-4 py-2 text-sm font-semibold text-neutral-950 dark:text-amber-100 shadow-sm">
+                                <span>{{ message }}</span>
+                                <button type="button"
+                                        onclick="this.closest('.flash-toast').remove()"
+                                        aria-label="Dismiss notification"
+                                        class="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full text-amber-900 hover:bg-amber-200 dark:text-amber-200 dark:hover:bg-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus">
+                                    &times;
+                                </button>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% endif %}
         {% endwith %}
 
         {% block content %}{% endblock %}
     </main>
-</body>
-</html>
+
+    <footer class="border-t border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 mt-12">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-600 dark:text-neutral-400">
+            <p class="font-medium text-neutral-800 dark:text-neutral-200">Artfolio &mdash; Creative &amp; Audio Portfolio Manager</p>
+            <p>Keyboard accessible &middot; WCAG AA contrast verified</p>
+        </div>
+    </footer>
+
+    <!-- Theme Switcher Script -->
+    <script>
+        (function () {
+            const buttons = document.querySelectorAll('.theme-btn');
+            const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+            function applyTheme(mode) {
+                const useDark = mode === 'dark' || (mode === 'auto' && mediaQuery.matches);
+                document.documentElement.classList.toggle('dark', useDark);
+
+                buttons.forEach((btn) => {
+                    const active = btn.dataset.themeOption === mode;
+                    btn.setAttribute('aria-pressed', String(active));
+                    btn.className = active
+                        ? 'theme-btn px-2.5 py-1 rounded-md font-bold bg-neutral-900 text-arbutus dark:bg-arbutus dark:text-neutral-950 shadow-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus'
+                        : 'theme-btn px-2.5 py-1 rounded-md font-semibold text-neutral-700 dark:text-neutral-300 hover:text-neutral-950 dark:hover:text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus';
+                });
+            }
+
+            let currentMode = localStorage.getItem('artfolio-theme') || 'auto';
+            applyTheme(currentMode);
+
+            buttons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    currentMode = btn.dataset.themeOption;
+                    localStorage.setItem('artfolio-theme', currentMode);
+                    applyTheme(currentMode);
+                });
+            });
+
+            mediaQuery.addEventListener('change', () => {
+                if ((localStorage.getItem('artfolio-theme') || 'auto') === 'auto') {
+                    applyTheme('auto');
+                }
+            });
+        })();
+    </script>
+
+    <!-- Single-Track Playback Enforcement Across DSP Embeds -->
+    <script>
+        (function () {
+            let activePlayer = null;
+            let hoveredPlayer = null;
+
+            function pausePlayer(iframe) {
+                if (!iframe || !iframe.contentWindow) return;
+                const src = (iframe.src || '').toLowerCase();
+
+                if (src.includes('open.spotify.com')) {
+                    iframe.contentWindow.postMessage({ command: 'pause' }, '*');
+                } else if (src.includes('youtube.com') || src.includes('youtube-nocookie.com')) {
+                    iframe.contentWindow.postMessage(JSON.stringify({
+                        event: 'command',
+                        func: 'pauseVideo',
+                        args: ''
+                    }), '*');
+                } else if (src.includes('w.soundcloud.com')) {
+                    iframe.contentWindow.postMessage(JSON.stringify({ method: 'pause' }), '*');
+                } else {
+                    const currentSrc = iframe.src;
+                    iframe.src = currentSrc;
+                }
+            }
+
+            function switchToPlayer(nextPlayer) {
+                if (!nextPlayer || nextPlayer === activePlayer)

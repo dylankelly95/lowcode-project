@@ -7,6 +7,7 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 | Tool | Version or plan | What I used it for |
 |---|---|---|
 | Gemini | 3.6 Flash | Initial SQL schema generation, `db.py` data layer, `app.py` wiring, `tests/test_constraints.py`, and unspecified AI decision audit |
+| Gemini | 4 Hydrogen | Week 6 Tailwind UI/accessibility redesign, landing page, multi-DSP audio player embeds, and single-track playback controller |
 
 ## Log entries
 
@@ -167,3 +168,91 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
 | **Tested both `RESTRICT` and `CASCADE` delete rules** | Wrote two delete-rule tests in `tests/test_constraints.py`: one for `RESTRICT` (`portfolios -> projects`) and one for `CASCADE` (`projects -> media`). | Tested only a single delete rule. | Your data model explicitly uses both rules (`RESTRICT` to protect projects, `CASCADE` to clean up media), so testing both proves the full design. | None — both tests pass and verify your exact rules. | **Keep** — Verifies both sides of my delete-rule design (`RESTRICT` on `portfolios -> projects` and `CASCADE` on `projects -> media`). |
 
 - **Commit:** `Log AI decisions from data layer work`
+
+---
+
+### Entry 5: Redesign UI with Tailwind CSS, add landing page, embed multi-DSP players, and polish accessibility
+
+- **Date:** 2026-11-27
+- **Tool:** Gemini, 4 Hydrogen
+- **Task (why I used AI here):** Upgrading all Flask Jinja templates for the Week 6 UI/UX and accessibility milestone—applying Arbutus branding (`#FBBF00`), a Light/Dark/Auto theme switcher, WCAG AA contrast and VoiceOver screen-reader support, green creation confirmation pills, a new `/` landing page (`landing.html`), and inline mini audio players for Spotify, Apple Music, YouTube, SoundCloud, Tidal, and Deezer with single-track playback enforcement.
+- **Prompts (verbatim):**
+
+  ```text
+  would it be hard to create an initial landing page for this app that you land on first and it explains a bit about the function of the app maybe with some cool pics or grpahics and then a button that says something like Click to Enter or something like that ? Then in the future i'd like to change this click to enter button into a Sign up or Log in page.
+  ```
+
+  ```text
+  change 'Built for Musicians, Producers & Sound Designers' on landing page to 'Built for Artists'
+  ```
+
+  ```text
+  can we change the name of the Home button at the top of the screen from 'Home' to 'My Portfolio'
+  ```
+
+  ```text
+  when i add a spotify link to a work item is there any way to embeed a mini spotify player or whatever it's called that let's you play the song in the Artfolio app and also shows you the cover art of the song ?
+  ```
+
+  ```text
+  i want it to show on the card though, not just when you click inspect asset
+  ```
+
+  ```text
+  I also want this for any DSP such as Apple Music, Tidal , Youtube , Deesxer etc Soundcloud
+  ```
+
+  ```text
+  now there's a small blank space under the apple music player. how do we ensure there is no unwanted blank space under any media player? Also is there a way to ensure that only one audio clip can be played at a time on each page?
+  ```
+
+  ```text
+  great. I'm still able to play multiple embedded players at the same time
+  ```
+
+  ```text
+  before we push to git hub I want to create feedback messages for when you create new projects or work items that pop up in a green pill or similar informing you that 'insert title here' has been created'
+  ```
+
+  ```text
+  in lectures we talked about how if fields in a form dont have text in them then text to audio wont be able to read out what needs to be filled in in those fiels for visually impaired people. Can we ensure this doesnt happen on my app ?
+  ```
+
+  ```text
+  for the dropdown menus the voiceover reads the name of the current selected dropdown item first instead of the Box title and the box descriptors of the dropdowns . is this possible?
+  ```
+
+  ```text
+  great. that's nearly perfect. But i want voiceover to read the box title before it reads what's in the box and the box descriptors of the dropdowns . is this possible?
+  ```
+
+  ```text
+  the calendar icon in the pick a date release date field isnt very clearn in Dark mode as it's black on black
+  ```
+
+- **What it produced:**
+  - Redesigned `base.html` and all project/work templates with Tailwind CSS, the Arbutus yellow (`#FBBF00`) logo and color scheme, a Light/Dark/Auto theme toggle, and dismissible green pill notifications (`'<Title>' has been created.`) when creating projects or work items.
+  - Added a new landing page (`templates/landing.html`) at `/` with a **Built for Artists** badge and **Click to Enter Studio** button, moved the main portfolio dashboard to `/portfolio`, and renamed **Home** to **My Portfolio** in the top nav.
+  - Created `templates/_media_embed.html` to turn Spotify, Apple Music, YouTube, SoundCloud, Tidal, and Deezer links into playable mini players with cover art on both cards and detail pages, plus a small script in `base.html` so only one track can play at a time.
+  - Updated `project_form.html` and `work_form.html` with explicit `<label>` elements, `aria-labelledby`, `aria-describedby` helper text, placeholder dropdown options, and `dark:[color-scheme:dark]` on the date picker so macOS VoiceOver reads every field cleanly and the calendar icon is clear in Dark mode.
+- **Decision:** Accepted (after testing in the browser and with macOS VoiceOver and fixing five issues I spotted)
+- **Why:** Several parts didn't work properly on the first try, so I tested everything live and asked the AI to fix five issues:
+  1. **Blank space under the players:** Spotify and Apple Music iframes had extra empty space underneath them, and shorter cards were stretching to match taller ones. Fixed by setting each platform's exact single-track height (`80px` for Spotify, `150px` for Apple Music, `166px` for SoundCloud, `90px` for Deezer, `150px` for Tidal), removing the dark background wrapper, and adding `items-start` to the card grids.
+  2. **Broken `index.html` template:** The AI cut off the bottom of `index.html` (`{% endfor %}` and `{% endif %}` were missing), which caused a Jinja `TemplateSyntaxError` on `/portfolio`. I spotted the error in the browser and got the full file to fix it.
+  3. **Multiple songs playing at once:** The first script only checked `window.blur`, which failed when clicking straight from one music player into another. Updated it to track which iframe is hovered/focused and automatically pause or reset the previous player.
+  4. **VoiceOver reading order on form dropdowns:** On `<select>` menus, macOS VoiceOver read the pre-selected option first instead of the field title, and putting both the label and hint in `aria-labelledby` read the description before the selected value. Fixed by adding a disabled placeholder `<option>` (`Select a project...`), pointing `aria-labelledby` strictly to the box title, and pointing `aria-describedby` to the helper text underneath so VoiceOver reads **Box Title → Selected Value → Helper Description**.
+  5. **Invisible calendar icon in Dark mode:** The native `<input type="date">` icon on `project_form.html` stayed black against the dark background. Added `dark:[color-scheme:dark]` so it renders as a crisp white icon in Dark mode.
+- **What I checked:**
+  - Tabbed through the pages and forms with macOS VoiceOver (`Cmd + F5`) enabled to confirm the skip link, focus rings, and exact spoken order for every text box, dropdown, date picker, and button.
+  - Tested Light, Dark, and Auto modes, created new projects and work items to verify the green confirmation pill, and played Apple Music and Spotify tracks back-to-back on `/portfolio` and `/work` to make sure there were no blank gaps and only one song played at a time.
+  - Zoomed in to 200% to ensure app is still useable
+  - Made sure there was no horizontal scrolling at 375px width for mobile devices
+  - Checked colour contrast in Dev Tools
+  - Checked Form Labels in Dev tools
+- **Decisions the AI made that I did not specify:**
+  - Kept the Flask route function named `index()` on `/portfolio` so existing `url_for('index')` links didn't break.
+  - Put all the music platform embed logic in one shared template (`templates/_media_embed.html`) instead of repeating it across four HTML files.
+  - Used Flask's `flash(..., "success")` category in `app.py` to render green confirmation pills separately from amber error banners.
+  - Styled the SoundCloud player button in Arbutus yellow (`#FBBF00`) and used privacy-enhanced YouTube embeds (`youtube-nocookie.com`).
+  - Used `postMessage` pause commands for Spotify, YouTube, and SoundCloud, and reloaded the iframe `src` for Apple Music, Tidal, and Deezer to stop playback.
+- **Commit:** `Redesign UI with Tailwind, add landing page, embed multi-DSP players, and polish accessibility`
