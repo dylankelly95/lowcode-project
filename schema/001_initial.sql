@@ -30,9 +30,15 @@ CREATE TABLE portfolios (
     user_id INTEGER NOT NULL UNIQUE REFERENCES users(user_id) ON DELETE CASCADE, -- Required 1-to-1 link to users; deletes portfolio if user is deleted
     title TEXT NOT NULL, -- Required title for the artist's portfolio
     bio TEXT NOT NULL, -- Required biography text for the portfolio
-    theme TEXT -- Optional visual theme name (can be left blank/NULL)
+    theme TEXT, -- Optional visual theme name (can be left blank/NULL)
+    status_badge TEXT NOT NULL DEFAULT 'Active Portfolio', -- Custom badge label in the hero header
+    work_section_title TEXT NOT NULL DEFAULT 'Featured Work Items', -- Custom heading for the featured media section
+    projects_section_title TEXT NOT NULL DEFAULT 'Recent Projects', -- Custom heading for the projects section
+    section_order TEXT NOT NULL DEFAULT 'hero,work,projects', -- Comma-separated section display order
+    show_stats INTEGER NOT NULL DEFAULT 1, -- 1 = show summary metrics, 0 = hide
+    show_work INTEGER NOT NULL DEFAULT 1, -- 1 = show featured work section, 0 = hide
+    show_projects INTEGER NOT NULL DEFAULT 1 -- 1 = show projects section, 0 = hide
 );
-
 CREATE TABLE projects (
     project_id INTEGER PRIMARY KEY AUTOINCREMENT, -- Unique auto-incrementing ID for each project
     portfolio_id INTEGER NOT NULL REFERENCES portfolios(portfolio_id) ON DELETE RESTRICT, -- Required link to portfolios; blocks portfolio deletion if projects still exist

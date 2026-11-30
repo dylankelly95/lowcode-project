@@ -2,9 +2,9 @@
 {% block title %}New Project — Artfolio{% endblock %}
 {% block content %}
 <div class="mb-6">
-    <a href="{{ url_for('list_projects') }}"
+    <a href="{{ url_for('index') }}"
        class="inline-flex items-center text-sm font-semibold text-amber-800 dark:text-arbutus hover:underline rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus">
-        &larr; Back to Projects
+        &larr; Back to My Portfolio
     </a>
 </div>
 
@@ -14,79 +14,103 @@
         Create New Project
     </h1>
     <p class="mt-1.5 text-sm text-neutral-700 dark:text-neutral-300">
-        Group related tracks, mixes, artwork, or stems under a single release or creative project. Fields marked <span class="font-bold text-amber-800 dark:text-arbutus">*</span> are required.
+        Publish a track, video, or artwork directly to your portfolio with an embedded media player. Fields marked <span class="font-bold text-amber-800 dark:text-arbutus">*</span> are required.
     </p>
 
     <form action="{{ url_for('create_project') }}" method="POST" class="mt-6 space-y-5">
         <div>
-            <label id="project-title-label" for="project-title" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
+            <label for="project-title" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
                 Project Title <span class="text-amber-800 dark:text-arbutus" aria-hidden="true">*</span>
             </label>
             <input type="text"
                    id="project-title"
                    name="title"
                    required
-                   aria-required="true"
-                   aria-labelledby="project-title-label"
-                   aria-describedby="project-title-hint"
-                   placeholder="e.g., Midnight Analog EP"
+                   placeholder="e.g., Good Location Soundcloud"
                    class="mt-1.5 block w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:border-arbutus focus:outline-none focus:ring-2 focus:ring-arbutus">
-            <p id="project-title-hint" class="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400">
-                Enter the name of your release, EP, album, or creative collection.
+        </div>
+
+        {% if sections %}
+        <div>
+            <label for="project-section" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                Portfolio Section Heading
+            </label>
+            <select id="project-section"
+                    name="section_slug"
+                    class="mt-1.5 block w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white focus:border-arbutus focus:outline-none focus:ring-2 focus:ring-arbutus">
+                {% for sec in sections %}
+                    <option value="{{ sec.slug }}" {% if selected_section == sec.slug %}selected{% endif %}>
+                        {{ sec.title }}
+                    </option>
+                {% endfor %}
+            </select>
+            <p class="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400">
+                Choose which section on My Portfolio displays this project.
             </p>
         </div>
+        {% endif %}
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-                <label id="project-medium-label" for="project-medium" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                <label for="project-media-type" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                    Format
+                </label>
+                <select id="project-media-type"
+                        name="media_type"
+                        class="mt-1.5 block w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white focus:border-arbutus focus:outline-none focus:ring-2 focus:ring-arbutus">
+                    <option value="audio">Audio (SoundCloud, Spotify, Apple Music, Tidal, Deezer)</option>
+                    <option value="video">Video (YouTube)</option>
+                    <option value="image">Image (.jpg, .png, .webp)</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="project-medium" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
                     Category / Medium <span class="text-amber-800 dark:text-arbutus" aria-hidden="true">*</span>
                 </label>
                 <input type="text"
                        id="project-medium"
                        name="category_medium"
                        required
-                       aria-required="true"
-                       aria-labelledby="project-medium-label"
-                       aria-describedby="project-medium-hint"
-                       placeholder="e.g., Electronic / Sound Design"
+                       placeholder="e.g., Arbutus Music"
                        class="mt-1.5 block w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:border-arbutus focus:outline-none focus:ring-2 focus:ring-arbutus">
-                <p id="project-medium-hint" class="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400">
-                    Specify the primary genre or creative discipline for this project.
-                </p>
-            </div>
-
-            <div>
-                <label id="project-release-date-label" for="project-release-date" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
-                    Release Date <span class="font-normal text-neutral-500 dark:text-neutral-400">(optional)</span>
-                </label>
-                <input type="date"
-                       id="project-release-date"
-                       name="release_date"
-                       aria-labelledby="project-release-date-label"
-                       aria-describedby="project-release-date-hint"
-                       class="mt-1.5 block w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white dark:[color-scheme:dark] focus:border-arbutus focus:outline-none focus:ring-2 focus:ring-arbutus">
-                <p id="project-release-date-hint" class="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400">
-                    Select the release date in year-month-day format, or leave blank if unreleased.
-                </p>
             </div>
         </div>
 
         <div>
-            <label id="project-description-label" for="project-description" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
+            <label for="project-media-url" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                Media / Embed URL <span class="font-normal text-neutral-500 dark:text-neutral-400">(optional)</span>
+            </label>
+            <input type="url"
+                   id="project-media-url"
+                   name="media_url"
+                   placeholder="https://soundcloud.com/... or https://youtube.com/watch?v=... or https://music.apple.com/..."
+                   class="mt-1.5 block w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:border-arbutus focus:outline-none focus:ring-2 focus:ring-arbutus">
+            <p class="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400">
+                Paste a SoundCloud, Apple Music, Spotify, YouTube, Tidal, Deezer, or direct image link to embed a live player on your project card.
+            </p>
+        </div>
+
+        <div>
+            <label for="project-release-date" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
+                Release Date <span class="font-normal text-neutral-500 dark:text-neutral-400">(optional)</span>
+            </label>
+            <input type="date"
+                   id="project-release-date"
+                   name="release_date"
+                   class="mt-1.5 block w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white dark:[color-scheme:dark] focus:border-arbutus focus:outline-none focus:ring-2 focus:ring-arbutus">
+        </div>
+
+        <div>
+            <label for="project-description" class="block text-sm font-bold text-neutral-900 dark:text-neutral-100">
                 Description &amp; Credits <span class="text-amber-800 dark:text-arbutus" aria-hidden="true">*</span>
             </label>
             <textarea id="project-description"
                       name="description"
-                      rows="4"
+                      rows="3"
                       required
-                      aria-required="true"
-                      aria-labelledby="project-description-label"
-                      aria-describedby="project-description-hint"
-                      placeholder="Describe the concept, instrumentation, collaborators, or mixing notes..."
+                      placeholder="Describe the release, instrumentation, collaborators, or production notes..."
                       class="mt-1.5 block w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 px-3.5 py-2.5 text-sm text-neutral-950 dark:text-white placeholder:text-neutral-500 dark:placeholder:text-neutral-400 focus:border-arbutus focus:outline-none focus:ring-2 focus:ring-arbutus"></textarea>
-            <p id="project-description-hint" class="mt-1.5 text-xs text-neutral-600 dark:text-neutral-400">
-                Provide a short overview of the project, collaborators, or production notes.
-            </p>
         </div>
 
         <div class="pt-2 flex flex-wrap items-center gap-3">
@@ -94,7 +118,7 @@
                     class="inline-flex items-center justify-center rounded-xl bg-arbutus hover:bg-arbutus-hover px-5 py-2.5 text-sm font-bold text-neutral-950 shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-950 dark:focus-visible:ring-white focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-900">
                 Save Project
             </button>
-            <a href="{{ url_for('list_projects') }}"
+            <a href="{{ url_for('index') }}"
                class="inline-flex items-center justify-center rounded-xl border border-neutral-300 dark:border-neutral-700 px-4 py-2.5 text-sm font-semibold text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus">
                 Cancel
             </a>

@@ -256,3 +256,47 @@ This log is a graded part of CA2. It feeds the AI Fluency declaration (Delegatio
   - Styled the SoundCloud player button in Arbutus yellow (`#FBBF00`) and used privacy-enhanced YouTube embeds (`youtube-nocookie.com`).
   - Used `postMessage` pause commands for Spotify, YouTube, and SoundCloud, and reloaded the iframe `src` for Apple Music, Tidal, and Deezer to stop playback.
 - **Commit:** `Redesign UI with Tailwind, add landing page, embed multi-DSP players, and polish accessibility`
+
+### Entry 6: Customise portfolio layout/headings, merge Work Items into Projects, and support multiple custom Project sections
+
+* **Date:** 2026-11-30
+* **Tool:** Gemini, 4 Hydrogen
+* **Task (why I used AI here):** Making the **My Portfolio** page customisable so I can rename headings, change the order of what shows up first, add multiple Project section headings, and display playable music/video players directly on Project cards instead of having a separate Work Items section.
+* **Prompts (verbatim):**
+
+  ```text
+  I want to be able to customise the layout and Titles of My Portfolio. Meaning I want to be able to adjust the order of what is seen first in the portfolio and what each Title says.
+  ```
+
+  ```text
+  great that worked. but when i clikc open project i get this error
+  ```
+
+  ```text
+  great that worked. Now i want to restructure how projects and work items work. I dont want a section for work items anymore. Instead I just want to be able to create Projects that are displayed like the Featured work items are on My Portfolio as shown in the screenshot . And I want to get rid of the Featured Work Items and Recent work items sections.
+  ```
+
+  ```text
+  ok that worked but i want to be able to add multiple prject section heading to My portfolio , not just one
+  ```
+
+* **What it produced:**
+  * Added a **Customize Layout & Sections** button and panel to the **My Portfolio** page so I can edit my main title, badge text, and bio, move sections up or down to change what appears first, show or hide sections, and create, rename, or delete multiple Project section headings.
+  * Updated the database (`db.py`) so it automatically adds the new layout and section settings to `app.db` when the app runs, without deleting any of my existing tracks or projects.
+  * Removed the **Work Items** link from the top navigation bar and removed the old **Featured Work Items** and **Recent Projects** sections from **My Portfolio**.
+  * Updated the **New Project** form and Project cards so when I create a Project, I can choose which section heading it goes under and paste a SoundCloud, YouTube, Apple Music, Spotify, Tidal, or Deezer link to show a playable mini player directly on the Project card.
+* **Decision:** Accepted (after spotting and fixing two errors during testing)
+* **Why:** The customiser, unified Project cards, and multiple Project sections work smoothly in the browser and save properly to `app.db`, after catching and fixing two errors while testing:
+  1. **Error when opening a project:** Clicking **Open project** caused an error because `app.py` looked for a function name (`list_media_for_project`) that hadn't been added to `db.py` yet. Fixed by adding that helper function to `db.py`.
+  2. **Indentation typo in `db.py`:** When I pasted the fix into `db.py`, the spacing was slightly off, showing a red error line in VS Code. Fixed by replacing `db.py` with the properly spaced version.
+* **What I checked:**
+  * Opened `http://127.0.0.1:5001/portfolio` and checked that all my existing tracks (*Good Location Soundcloud*, *Faded Soundcloud*, *Dangerous Lyric Video*, *Back To Life Apple Music*) showed up automatically as Project cards with working players.
+  * Tested adding multiple custom Project section headings in **Customize Layout & Sections**, moving them up and down, saving, and refreshing the page to make sure the changes stayed saved.
+  * Clicked into individual projects to make sure the project details page opened without errors, and tested creating a new Project inside a specific section.
+* **Decisions the AI made that I did not specify:**
+  * Set the database to update itself automatically when the app starts instead of requiring a manual database reset, keeping all my existing records safe.
+  * Kept the older `media` table working behind the scenes so my previously uploaded tracks automatically appeared on the new Project cards without needing to re-enter them.
+  * Redirected any old `/work` links to `/projects` instead of deleting them so old links don't lead to a "Page Not Found" error.
+  * Gave each custom Project section a hidden background ID (`sec_default`, `sec_<timestamp>`) so renaming a section heading keeps all its projects attached, and automatically moves projects to the first section if you delete a section.
+  * Set the app to run on port `5001` instead of `5000` so it doesn't clash with macOS AirPlay on port `5000`.
+* **Commit:** `Add multi-section portfolio layout customizer and unify media embeds into projects`

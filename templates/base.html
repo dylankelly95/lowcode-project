@@ -64,11 +64,6 @@
                        class="px-3 py-1.5 rounded-lg text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus {{ 'bg-neutral-900 text-arbutus dark:bg-arbutus dark:text-neutral-950' if 'project' in ep else 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800' }}">
                         Projects
                     </a>
-                    <a href="{{ url_for('list_work') }}"
-                       {% if 'work' in ep %}aria-current="page"{% endif %}
-                       class="px-3 py-1.5 rounded-lg text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-arbutus {{ 'bg-neutral-900 text-arbutus dark:bg-arbutus dark:text-neutral-950' if 'work' in ep else 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800' }}">
-                        Work Items
-                    </a>
                 </nav>
 
                 <!-- Theme Toggle -->

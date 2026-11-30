@@ -1,0 +1,21 @@
+## UI specification
+- Mobile-first, single column under 640px, two columns above
+- Tailwind CSS utility classes
+- Semantic landmarks: header, nav, main, footer
+- Every input has a <label for=...>
+- Status shown as a coloured pill; colour is never the only signal — include text
+- Primary action is visually distinct and appears once per screen
+- Focus states visible on all interactive elements
+- Minimum contrast 4.5:1 for body text
+
+
+## UI Specification
+- **Brand & Surface System:** Renamed to **Artfolio** with Arbutus golden-yellow (`#FBBF00`) primary brand accents and a 3-state **Light / Dark / Auto** theme toggle persisted in `localStorage` without flash on reload.
+- **Mobile-First Responsive Grid:** Single-column layout under `640px` (`sm:`), expanding to a two-column card grid above `640px` (`grid-cols-1 sm:grid-cols-2`), usable at `375px` width and `200%` browser zoom without horizontal overflow.
+- **Framework:** Tailwind CSS utility classes loaded via Play CDN with custom `arbutus` colour tokens and `darkMode: 'class'`.
+- **Semantic HTML5 Landmarks:** Every page uses `<header>`, `<nav>`, `<main id="main-content">`, and `<footer>`, plus a keyboard-accessible "Skip to main content" link.
+- **Explicit Form Labels:** Every `<input>`, `<select>`, and `<textarea>` has a matching `<label for="...">` attribute (never relying on placeholders alone) and clear `aria-describedby` helper hints.
+- **Status & Media Badges:** Project categories (`category_medium`) and work media types (`file_type`) render as high-contrast pill badges combining colour, border, and explicit text labels (colour is never the sole signal).
+- **Single Primary Action:** One visually distinct primary CTA button (`bg-arbutus text-neutral-950 font-semibold`) appears per view; secondary actions use muted bordered controls.
+- **Keyboard & Focus Visibility:** All links, buttons, theme controls, and inputs have visible `focus-visible:ring-2 focus-visible:ring-arbutus` outlines and full keyboard operability.
+- **4.5:1 Contrast Floor:** Body text (`neutral-900` on `neutral-50` in light mode; `neutral-100` on `neutral-950` in dark mode) exceeds `14:1` contrast; primary buttons (`#0A0A0A` on `#FBBF00`) achieve `12.5:1`; interactive text links use high-contrast amber (`amber-700` light / `arbutus` `#FBBF00` dark) exceeding `4.5:1`.
