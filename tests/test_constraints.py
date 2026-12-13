@@ -6,7 +6,6 @@ from pathlib import Path
 
 import db
 
-
 SCHEMA_DIR = Path(__file__).resolve().parent.parent / "schema"
 
 
@@ -45,7 +44,11 @@ class TestDatabaseConstraints(unittest.TestCase):
             user_id, "Alex Soundscapes", "Ambient artist", "dark"
         )
         project_id = db.create_project(
-            portfolio_id, "Midnight Echoes", "Ambient synth track", "Music", "2026-03-01"
+            portfolio_id,
+            "Midnight Echoes",
+            "Ambient synth track",
+            "Music",
+            "2026-03-01",
         )
         return user_id, portfolio_id, project_id
 
@@ -71,9 +74,7 @@ class TestDatabaseConstraints(unittest.TestCase):
     def test_foreign_key_pointing_at_missing_parent_is_rejected(self):
         """Pointing media.project_id at a non-existent project (999) must fail with PRAGMA on."""
         with self.assertRaises(sqlite3.IntegrityError):
-            db.create_media(
-                999, "cover.png", "image", "https://example.com/cover.png"
-            )
+            db.create_media(999, "cover.png", "image", "https://example.com/cover.png")
 
     def test_delete_rule_restrict_blocks_deleting_portfolio_with_projects(self):
         """RESTRICT: deleting a portfolio that still has projects must be blocked."""

@@ -1,7 +1,9 @@
 import os
 import re
 import sqlite3
-from flask import Flask, render_template, request, redirect, url_for, abort, flash
+
+from flask import Flask, abort, flash, redirect, render_template, request, url_for
+
 import db
 
 app = Flask(__name__)
@@ -20,13 +22,20 @@ def _slugify(text, fallback):
 
 def _build_layout_blocks(portfolio, sections):
     """Return ordered list of layout blocks ('hero' + each custom project section)."""
-    sec_map = {s["slug"]: {"type": "section", "slug": s["slug"], "title": s["title"]} for s in sections}
+    sec_map = {
+        s["slug"]: {"type": "section", "slug": s["slug"], "title": s["title"]}
+        for s in sections
+    }
     valid_keys = ["hero"] + [s["slug"] for s in sections]
 
     raw_order = (portfolio["section_order"] or "") if portfolio else ""
     ordered_keys = []
     for key in [k.strip() for k in raw_order.split(",") if k.strip()]:
-        if key == "projects" and "sec_default" in sec_map and "sec_default" not in ordered_keys:
+        if (
+            key == "projects"
+            and "sec_default" in sec_map
+            and "sec_default" not in ordered_keys
+        ):
             ordered_keys.append("sec_default")
         elif key in valid_keys and key not in ordered_keys:
             ordered_keys.append(key)
@@ -38,7 +47,9 @@ def _build_layout_blocks(portfolio, sections):
     blocks = []
     for key in ordered_keys:
         if key == "hero":
-            blocks.append({"type": "hero", "slug": "hero", "title": "Portfolio Header & Bio"})
+            blocks.append(
+                {"type": "hero", "slug": "hero", "title": "Portfolio Header & Bio"}
+            )
         elif key in sec_map:
             blocks.append(sec_map[key])
     return blocks
@@ -53,7 +64,9 @@ def landing():
 def index():
     portfolio = _get_default_portfolio()
     projects = db.list_projects()
-    sections = db.list_portfolio_sections(portfolio["portfolio_id"]) if portfolio else []
+    sections = (
+        db.list_portfolio_sections(portfolio["portfolio_id"]) if portfolio else []
+    )
     layout_blocks = _build_layout_blocks(portfolio, sections)
 
     first_slug = sections[0]["slug"] if sections else "sec_default"
@@ -61,7 +74,9 @@ def index():
     projects_by_section = {s["slug"]: [] for s in sections}
 
     for proj in projects:
-        target = proj["section_slug"] if proj["section_slug"] in valid_slugs else first_slug
+        target = (
+            proj["section_slug"] if proj["section_slug"] in valid_slugs else first_slug
+        )
         projects_by_section.setdefault(target, []).append(proj)
 
     return render_template(
@@ -111,7 +126,9 @@ def customize_portfolio():
 
     db.save_portfolio_sections(pid, sections_data)
 
-    raw_order = [k.strip() for k in request.form.get("section_order", "").split(",") if k.strip()]
+    raw_order = [
+        k.strip() for k in request.form.get("section_order", "").split(",") if k.strip()
+    ]
     valid_keys = ["hero"] + [s["slug"] for s in sections_data]
     final_order = [k for k in raw_order if k in valid_keys]
     for k in valid_keys:
@@ -145,7 +162,9 @@ def list_projects():
 @app.route("/projects/new", methods=["GET"])
 def new_project_form():
     portfolio = _get_default_portfolio()
-    sections = db.list_portfolio_sections(portfolio["portfolio_id"]) if portfolio else []
+    sections = (
+        db.list_portfolio_sections(portfolio["portfolio_id"]) if portfolio else []
+    )
     selected_section = request.args.get("section", "")
     return render_template(
         "project_form.html",
@@ -179,7 +198,10 @@ def create_project():
 
     portfolio = _get_default_portfolio()
     if portfolio is None:
-        flash("No portfolio exists in the database yet. Create a user and portfolio first.", "error")
+        flash(
+            "No portfolio exists in the database yet. Create a user and portfolio first.",
+            "error",
+        )
         return redirect(url_for("new_project_form"))
 
     try:
@@ -194,7 +216,10 @@ def create_project():
             section_slug=section_slug,
         )
     except sqlite3.IntegrityError as exc:
-        flash(f"Could not save project because a database rule was violated ({exc}).", "error")
+        flash(
+            f"Could not save project because a database rule was violated ({exc}).",
+            "error",
+        )
         return redirect(url_for("new_project_form"))
 
     flash(f"'{title}' has been created.", "success")
@@ -207,7 +232,9 @@ def project_detail(project_id):
     if project is None:
         abort(404)
     work_items = db.list_media_for_project(project_id)
-    return render_template("project_detail.html", project=project, work_items=work_items)
+    return render_template(
+        "project_detail.html", project=project, work_items=work_items
+    )
 
 
 @app.route("/work")

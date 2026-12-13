@@ -6,11 +6,14 @@ def ensure_portfolio_layout_columns(conn):
     """Safely add multi-section layout and project media columns to existing SQLite databases."""
     tables = {
         row["name"]
-        for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        for row in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table'"
+        ).fetchall()
     }
     if "portfolios" in tables:
         existing_cols = {
-            row["name"] for row in conn.execute("PRAGMA table_info(portfolios)").fetchall()
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(portfolios)").fetchall()
         }
         migrations = [
             ("status_badge", "TEXT NOT NULL DEFAULT 'Active Portfolio'"),
@@ -27,14 +30,17 @@ def ensure_portfolio_layout_columns(conn):
 
     if "projects" in tables:
         proj_cols = {
-            row["name"] for row in conn.execute("PRAGMA table_info(projects)").fetchall()
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(projects)").fetchall()
         }
         if "media_type" not in proj_cols:
             conn.execute("ALTER TABLE projects ADD COLUMN media_type TEXT")
         if "media_url" not in proj_cols:
             conn.execute("ALTER TABLE projects ADD COLUMN media_url TEXT")
         if "section_slug" not in proj_cols:
-            conn.execute("ALTER TABLE projects ADD COLUMN section_slug TEXT NOT NULL DEFAULT 'sec_default'")
+            conn.execute(
+                "ALTER TABLE projects ADD COLUMN section_slug TEXT NOT NULL DEFAULT 'sec_default'"
+            )
 
     conn.execute(
         """
@@ -50,7 +56,9 @@ def ensure_portfolio_layout_columns(conn):
     )
 
     if "portfolios" in tables:
-        portfolios = conn.execute("SELECT portfolio_id, projects_section_title FROM portfolios").fetchall()
+        portfolios = conn.execute(
+            "SELECT portfolio_id, projects_section_title FROM portfolios"
+        ).fetchall()
         for p in portfolios:
             pid = p["portfolio_id"]
             count = conn.execute(
@@ -58,7 +66,9 @@ def ensure_portfolio_layout_columns(conn):
                 (pid,),
             ).fetchone()["c"]
             if count == 0:
-                default_title = (p["projects_section_title"] or "").strip() or "Projects"
+                default_title = (
+                    p["projects_section_title"] or ""
+                ).strip() or "Projects"
                 conn.execute(
                     "INSERT INTO portfolio_sections (portfolio_id, slug, title, sort_order) VALUES (?, 'sec_default', ?, 1)",
                     (pid, default_title),
@@ -78,6 +88,7 @@ def get_connection():
 
 
 # --- USERS ---
+
 
 def create_user(email, full_name, username):
     conn = get_connection()
@@ -135,12 +146,11 @@ def delete_user(user_id):
 
 # --- ROLES ---
 
+
 def create_role(role_name):
     conn = get_connection()
     try:
-        cur = conn.execute(
-            "INSERT INTO roles (role_name) VALUES (?)", (role_name,)
-        )
+        cur = conn.execute("INSERT INTO roles (role_name) VALUES (?)", (role_name,))
         conn.commit()
         return cur.lastrowid
     finally:
@@ -189,6 +199,7 @@ def delete_role(role_id):
 
 
 # --- USER ROLES ---
+
 
 def assign_user_role(user_id, role_id):
     conn = get_connection()
@@ -269,6 +280,7 @@ def remove_user_role(user_id, role_id):
 
 # --- PORTFOLIOS & CUSTOM SECTIONS ---
 
+
 def create_portfolio(user_id, title, bio, theme=None):
     conn = get_connection()
     try:
@@ -339,7 +351,9 @@ def save_portfolio_sections(portfolio_id, sections_data):
         if not sections_data:
             sections_data = [{"slug": "sec_default", "title": "Projects"}]
 
-        conn.execute("DELETE FROM portfolio_sections WHERE portfolio_id = ?", (portfolio_id,))
+        conn.execute(
+            "DELETE FROM portfolio_sections WHERE portfolio_id = ?", (portfolio_id,)
+        )
         valid_slugs = []
         for idx, item in enumerate(sections_data):
             slug = item["slug"]
@@ -436,6 +450,7 @@ def delete_portfolio(portfolio_id):
 
 
 # --- PROJECTS ---
+
 
 def create_project(
     portfolio_id,
@@ -535,7 +550,9 @@ def list_projects():
         conn.close()
 
 
-def update_project(project_id, portfolio_id, title, description, category_medium, release_date=None):
+def update_project(
+    project_id, portfolio_id, title, description, category_medium, release_date=None
+):
     conn = get_connection()
     try:
         cur = conn.execute(
@@ -544,7 +561,14 @@ def update_project(project_id, portfolio_id, title, description, category_medium
             SET portfolio_id = ?, title = ?, description = ?, category_medium = ?, release_date = ?
             WHERE project_id = ?
             """,
-            (portfolio_id, title, description, category_medium, release_date, project_id),
+            (
+                portfolio_id,
+                title,
+                description,
+                category_medium,
+                release_date,
+                project_id,
+            ),
         )
         conn.commit()
         return cur.rowcount > 0
@@ -555,9 +579,7 @@ def update_project(project_id, portfolio_id, title, description, category_medium
 def delete_project(project_id):
     conn = get_connection()
     try:
-        cur = conn.execute(
-            "DELETE FROM projects WHERE project_id = ?", (project_id,)
-        )
+        cur = conn.execute("DELETE FROM projects WHERE project_id = ?", (project_id,))
         conn.commit()
         return cur.rowcount > 0
     finally:
@@ -565,6 +587,7 @@ def delete_project(project_id):
 
 
 # --- MEDIA ---
+
 
 def create_media(project_id, file_name, file_type, file_url):
     conn = get_connection()
