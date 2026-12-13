@@ -12,9 +12,8 @@ SCHEMA_DIR = Path(__file__).resolve().parent.parent / "schema"
 class TestDatabaseConstraints(unittest.TestCase):
     def setUp(self):
         """Create a fresh temporary SQLite database and apply all schema migrations in order."""
-        tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
-        self.db_path = tmp.name
-        tmp.close()
+        with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
+         self.db_path = tmp.name
 
         self._old_db_path = os.environ.get("DATABASE_PATH")
         os.environ["DATABASE_PATH"] = self.db_path
